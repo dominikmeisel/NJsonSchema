@@ -36,6 +36,24 @@ namespace NJsonSchema.CodeGeneration.TypeScript.Tests
             TypeScriptCompiler.AssertCompile(code);
         }
 
+        [Fact]
+        public async Task When_date_is_generated_then_year_is_padded_to_four_digits()
+        {
+            // Arrange
+            var schema = await JsonSchema.FromJsonAsync(Json);
+            var generator = new TypeScriptGenerator(schema, new TypeScriptGeneratorSettings
+            {
+                TypeStyle = TypeScriptTypeStyle.Class
+            });
+
+            // Act
+            var code = generator.GenerateFile("MyClass");
+
+            // Assert
+            Assert.Contains("var year = d.getFullYear();", code);
+            Assert.Contains("('000' + year).slice(-4)", code);
+        }
+
         [Theory]
         [InlineData(false)]
         [InlineData(true)]
